@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NyayaMitra — Indian Legal Search, AI Enhancer &amp; Schemes Companion</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap">
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --surface-soft: rgba(255, 255, 255, 0.94);
+      --ink: #0F0F10;
+      --muted: #5F5F66;
+      --line: #E1E1E3;
+      --accent: #B4520B;
+      --accent-hover: #964207;
+      --accent-soft: #FDF3EB;
+      --accent-ink: #FFFFFF;
+      --alert: #B42318;
+      --link-blue: #1A56DB;
+      --ai-bg: #F4F7FF;
+      --ai-border: #C7D7FE;
+      --font-body: "Inter", system-ui, sans-serif;
+      --font-quote: "Newsreader", Georgia, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15.5px/1.6 var(--font-body);
+      margin: 0;
+      padding: 0;
+      position: relative;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background Image: ambedhkar.jpg */
+    .backdrop {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      height: 100vh;
+      width: auto;
+      max-width: 120vw;
+      object-fit: cover;
+      opacity: 0.16;
+      z-index: -1;
+      pointer-events: none;
+      user-select: none;
+      filter: blur(1px);
+    }
+
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; font-weight: 600; letter-spacing: -0.015em; }
+    h1 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); }
+    h2 { font-size: 1.15rem; }
+    h3 { font-size: 1.02rem; }
+    p { margin: 0; }
+    .label { font-size: 0.7rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+    /* Shell Layout */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem max(16px, env(safe-area-inset-left, 0px)) 3rem;
+    }
+
+    /* Top Header & Horizontal Nav */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+      background: var(--surface);
+    }
+    .brand { font-weight: 700; font-size: 1.5rem; text-decoration: none; color: var(--ink); letter-spacing: -0.02em; }
+    .lang-select {
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Horizontal Tab Navigation */
+    .nav {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 2rem;
+      scrollbar-width: none;
+      background: rgba(250, 250, 250, 0.85);
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav a {
+      display: inline-block;
+      padding: 0.85rem 1.05rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .nav a:hover { color: var(--ink); background: rgba(0, 0, 0, 0.03); }
+    .nav a[aria-current="page"] {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Content */
+    main { min-width: 0; display: grid; gap: 1.5rem; }
+    .view[hidden] { display: none !important; }
+    .view { display: grid; gap: 1.5rem; }
+    .pagehead { display: grid; gap: 0.5rem; max-width: 46rem; text-align: center; margin: 0 auto 0.5rem; }
+    .pagehead p { color: var(--muted); }
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-left: 2px solid var(--accent);
+      padding-left: 0.85rem;
+      max-width: 46rem;
+      margin: 0.5rem auto 0;
+      text-align: left;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 6px;
+      padding: 1.25rem;
+      display: grid;
+      gap: 0.85rem;
+      align-content: start;
+      min-width: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.035);
+      backdrop-filter: blur(8px);
+    }
+    .card ul, .card ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; font-size: 0.93rem; }
+
+    /* Home grid */
+    .home { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+    .rail { display: grid; gap: 1rem; }
+    .rail dl { margin: 0; display: grid; gap: 0; }
+    .rail dl div {
+      display: grid;
+      grid-template-columns: 4.8rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.86rem;
+    }
+    .rail dl div:first-child { border-top: 0; padding-top: 0; }
+    .rail dt { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--alert); }
+    .rail dd { margin: 0; color: var(--muted); }
+    .date { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .dayquote p { font-family: var(--font-quote); font-size: 1.15rem; line-height: 1.38; }
+    .dayquote small { color: var(--muted); font-size: 0.8rem; }
+
+    /* Legal Search Engine + Gemini Enhancer UI */
+    .search-box { padding: 0; gap: 0; overflow: hidden; }
+    .search-bar-wrap {
+      padding: 1.15rem 1.25rem;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.9);
+      display: grid;
+      gap: 0.8rem;
+    }
+    .search-input-group {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.5rem;
+    }
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      font: inherit;
+      font-size: 0.96rem;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip {
+      font-size: 0.78rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .ai-bar {
+      padding: 0.85rem 1.25rem;
+      background: var(--ai-bg);
+      border-bottom: 1px solid var(--ai-border);
+      display: grid;
+      gap: 0.6rem;
+    }
+    .ai-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .ai-key-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .ai-key-input {
+      flex: 1 1 220px;
+      padding: 0.45rem 0.7rem;
+      font: inherit;
+      font-size: 0.84rem;
+      background: var(--surface);
+      border: 1px solid var(--ai-border);
+      border-radius: 5px;
+      color: var(--ink);
+    }
+    .ai-panel {
+      margin: 1rem 1.25rem 0;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--ai-border);
+      background: var(--ai-bg);
+      border-radius: 6px;
+      display: grid;
+      gap: 0.65rem;
+      font-size: 0.92rem;
+    }
+    .ai-panel h4 { margin: 0; font-size: 0.98rem; color: #1E40AF; }
+    .ai-panel ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+    .ai-helplines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.9rem;
+      background: var(--surface);
+      padding: 0.55rem 0.75rem;
+      border-radius: 5px;
+      border: 1px solid var(--ai-border);
+      font-size: 0.84rem;
+    }
+    .ai-helplines b { color: var(--alert); }
+
+    .search-meta {
+      padding: 0.65rem 1.25rem;
+      background: #F4F4F6;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .article-results {
+      padding: 1.25rem;
+      display: grid;
+      gap: 1.25rem;
+      background: var(--surface);
+    }
+    .article-card {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1.15rem;
+      background: #FCFCFD;
+      display: grid;
+      gap: 0.7rem;
+    }
+    .article-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .article-card h3 { font-size: 1.15rem; color: var(--ink); }
+    .article-body {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: var(--ink);
+      display: grid;
+      gap: 0.55rem;
+    }
+    .article-body ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+    .read-more-toggle {
+      justify-self: start;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(180, 82, 11, 0.3);
+      font-size: 0.84rem;
+      padding: 0.38rem 0.75rem;
+    }
+    .ref-links {
+      border-top: 1px dashed var(--line);
+      padding-top: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.84rem;
+    }
+    .ref-links a.wiki { color: var(--link-blue); font-weight: 500; }
+    .ref-links a.gov { color: var(--accent); font-weight: 600; }
+
+    button {
+      font: inherit;
+      font-size: 0.92rem;
+      border-radius: 5px;
+      padding: 0.6rem 1.05rem;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.18s;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--muted); }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+    button.ai-btn { background: #1E40AF; color: #FFFFFF; border-color: #1E40AF; font-size: 0.86rem; padding: 0.45rem 0.85rem; }
+    button.ai-btn:hover { background: #1D4ED8; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Filter & Grid views */
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 0.25rem;
+    }
+    .filter-btn {
+      font-size: 0.82rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+    }
+    .filter-btn.active {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+    .tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .scheme .by { font-size: 0.82rem; color: var(--muted); }
+    .scheme .basis { font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 0.55rem; }
+    .detail-box {
+      background: rgba(0, 0, 0, 0.025);
+      border-radius: 4px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    .ext-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.85rem;
+      padding-top: 0.2rem;
+    }
+    .ext-row a.wiki { color: var(--link-blue); }
+
+    .find { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.1rem; align-items: start; }
+    .find input {
+      font: inherit;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 0.6rem 0.8rem;
+      width: 100%;
+      margin-bottom: 0.75rem;
+    }
+    .bodies { display: grid; gap: 0; max-height: 26rem; overflow-y: auto; }
+    .bodies .b { padding: 0.8rem 0; border-top: 1px solid var(--line); display: grid; gap: 0.2rem; min-width: 0; }
+    .bodies .b:first-child { border-top: 0; padding-top: 0; }
+    .bodies .b p { font-size: 0.85rem; color: var(--muted); }
+    .bodies .b a { overflow-wrap: anywhere; font-size: 0.88rem; }
+
+    .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+    blockquote { margin: 0; display: grid; gap: 0.85rem; align-content: space-between; }
+    blockquote p { font-family: var(--font-quote); font-size: 1.25rem; line-height: 1.4; }
+    blockquote .context {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.025);
+      padding: 0.55rem 0.7rem;
+      border-radius: 4px;
+    }
+    blockquote footer { font-size: 0.82rem; color: var(--muted); }
+    blockquote footer b { color: var(--ink); font-weight: 600; }
+
+    .sources-grid { display: grid; gap: 0.85rem; }
+    .source-item {
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      display: grid;
+      gap: 0.35rem;
+    }
+    .source-item p { font-size: 0.87rem; color: var(--muted); }
+
+    .prose { max-width: 45rem; margin: 0 auto; }
+    .prose .card { gap: 1rem; }
+
+    /* Footer */
+    .footer-links { display: flex; gap: 1.5rem; font-size: 0.85rem; justify-content: center; margin-top: 2rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+    .credit { font-size: 0.76rem; color: var(--muted); line-height: 1.4; text-align: center; margin-top: 0.8rem; }
+
+    @media (max-width: 768px) {
+      .home, .find, .grid2, .quotes { grid-template-columns: minmax(0, 1fr); }
+      .search-input-group { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<img class="backdrop" src="ambedhkar.jpg" alt="" aria-hidden="true" onerror="this.style.display='none'">
+
+<div class="shell">
+  <div class="top-bar">
+    <div class="brand-wrap">
+      <img class="brand-thumb" src="ambedhkar.jpg" alt="Dr. B.R. Ambedkar" onerror="this.style.display='none'">
+      <a class="brand" href="#ask">NyayaMitra</a>
+    </div>
+    <div style="display:flex; align-items:center; gap: 1rem;">
+      <div class="emergency" style="border: 1px solid var(--line); background: var(--surface); border-radius: 4px; padding: 0.4rem 0.65rem; display: inline-flex; gap: 0.5rem; align-items: baseline;">
+        <b style="font-size: 1.2rem; color: var(--alert);">112</b>
+        <span style="font-size: 0.8rem; color: var(--muted);" data-i18n="emergency_label">Emergency</span>
+      </div>
+      <select class="lang-select" id="lang-select" aria-label="Select Language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      </select>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Sections" id="main-nav">
+    <a href="#ask" data-view="ask" data-i18n="nav_ask">Search &amp; Ask</a>
+    <a href="#schemes" data-view="schemes" data-i18n="nav_schemes">Schemes</a>
+    <a href="#rights" data-view="rights" data-i18n="nav_rights">Rights</a>
+    <a href="#find" data-view="find" data-i18n="nav_find">Find help</a>
+    <a href="#words" data-view="words" data-i18n="nav_words">Words</a>
+    <a href="#sources" data-view="sources" data-i18n="nav_sources">Sources</a>
+  </nav>
+
+  <main>
+    <!-- LEGAL SEARCH ENGINE + GEMINI AI ENHANCER -->
+    <section class="view" id="view-ask">
+      <div class="pagehead">
+        <span class="label" data-i18n="ask_label">Indian Legal Search Engine • Updated 2026</span>
+        <h1 data-i18n="ask_title">Search your legal issue. Read full statutory articles.</h1>
+        <p data-i18n="ask_desc">Use the search engine to find relevant Indian legal articles first, then optionally click Enhance with Gemini AI to summarize action steps and helplines for your exact query.</p>
+      </div>
+
+      <div class="home">
+        <div class="card search-box">
+          <form class="search-bar-wrap" id="search-form">
+            <label class="label" for="legal-search-input" data-i18n="search_label">Search Legal Articles, Statutes &amp; Remedies</label>
+            <div class="search-input-group">
+              <input class="search-input" id="legal-search-input" type="search" placeholder="Search e.g. sexual harassment, Zero FIR, arrest 24 hours, UPI cyber fraud, consumer refund..." autocomplete="off">
+              <button class="primary" type="submit" id="search-btn" data-i18n="btn_ask">Search</button>
+              <button type="button" id="reset-btn" data-i18n="btn_clear">All Articles</button>
+            </div>
+            <div class="chips" id="search-chips">
+              <button type="button" class="chip" data-q="sexual harassment women posh">Sexual Harassment &amp; POSH</button>
+              <button type="button" class="chip" data-q="zero fir police refused">Zero FIR &amp; Police</button>
+              <button type="button" class="chip" data-q="arrest magistrate 24 hours bnss">Arrest &amp; BNSS</button>
+              <button type="button" class="chip" data-q="cyber fraud 1930 upi">Cyber Fraud (1930)</button>
+              <button type="button" class="chip" data-q="consumer protection refund 1915">Consumer Rights</button>
+              <button type="button" class="chip" data-q="rent deposit landlord eviction">Rent &amp; Eviction</button>
+              <button type="button" class="chip" data-q="salary epf labour">Wages &amp; EPF</button>
+              <button type="button" class="chip" data-q="rti 30 days information">RTI Act</button>
+              <button type="button" class="chip" data-q="free legal aid nalsa 15100">Free Legal Aid</button>
+            </div>
+          </form>
+
+          <div class="ai-bar">
+            <div class="ai-bar-top">
+              <span class="label" style="color:#1E40AF;" data-i18n="ai_enhancer_label">Optional AI Enhancer (Gemini API) — Enhances Search Results</span>
+              <button type="button" class="ai-btn" id="enhance-ai-btn" data-i18n="btn_enhance_ai">Enhance with Gemini AI</button>
+            </div>
+            <div class="ai-key-row">
+              <input class="ai-key-input" id="gemini-api-key" type="password" placeholder="Optional: Paste Gemini API key (AIza...) for live Gemini response, or click Enhance for local smart summary">
+            </div>
+          </div>
+
+          <div id="ai-enhancer-output" hidden></div>
+
+          <div class="search-meta" id="search-meta">
+            <span>Showing all indexed legal articles</span>
+            <span>BNS, BNSS &amp; BSA in force since 1 July 2024</span>
+          </div>
+
+          <div class="article-results" id="article-results"></div>
+        </div>
+
+        <div class="rail">
+          <div class="card">
+            <span class="label" data-i18n="numbers_keep">Verified National Helplines</span>
+            <dl id="numbers"></dl>
+          </div>
+          <div class="card" id="lok-card"></div>
+          <div class="card dayquote" id="dayquote"></div>
+        </div>
+      </div>
+
+      <p class="note" data-i18n="disclaimer">NyayaMitra is an independent legal information search index for India. It is not a government website or law firm. Always confirm filing rules and deadlines on official portals or with a qualified advocate.</p>
+    </section>
+
+    <!-- SCHEMES -->
+    <section class="view" id="view-schemes" hidden>
+      <div class="pagehead">
+        <span class="label" data-i18n="schemes_label">Schemes • Updated 2026</span>
+        <h1 data-i18n="schemes_title">Government schemes &amp; portals for legal help</h1>
+        <p data-i18n="schemes_desc">Directory of statutory schemes, legal aid bodies, and redressal platforms across India.</p>
+      </div>
+      <div class="filter-bar" id="scheme-filters"></div>
+      <div class="grid2" id="schemes-list"></div>
+    </section>
+
+    <!-- RIGHTS -->
+    <section class="view" id="view-rights" hidden>
+      <div class="pagehead">
+        <span class="label" data-i18n="rights_label">Rights • Updated 2026</span>
+        <h1 data-i18n="rights_title">Your constitutional &amp; statutory rights in India</h1>
+        <p data-i18n="rights_desc">Breakdowns covering the Constitution of India, Bharatiya Nyaya Sanhita (BNS), BNSS, BSA, Consumer Protection Act, and RTI Act.</p>
+      </div>
+      <div class="filter-bar" id="rights-filters"></div>
+      <div class="grid2" id="rights-list"></div>
+    </section>
+
+    <!-- FIND -->
+    <section class="view" id="view-find" hidden>
+      <div class="pagehead">
+        <span class="label" data-i18n="find_label">Find help</span>
+        <h1 data-i18n="find_title">Finding a lawyer or legal aid authority</h1>
+        <p data-i18n="find_desc">Official statutory routes to free legal aid lawyers, Lok Adalats, and State Legal Services Authorities.</p>
+      </div>
+      <div class="find">
+        <div class="card">
+          <h2 data-i18n="routes_title">Step-by-step routes to free legal aid</h2>
+          <ol id="routes-list"></ol>
+          <p style="font-size:0.84rem; color:var(--muted);" data-i18n="routes_fine">Panel lawyers and Legal Aid Defense Counsel (LADCS) are provided free of cost to eligible applicants under Section 12 of the Legal Services Authorities Act, 1987.</p>
+        </div>
+        <div class="card">
+          <h2 data-i18n="bodies_title">State Legal Services Authority (SLSA) portals</h2>
+          <label class="label" for="bodysearch" data-i18n="bodies_search">Search by state or UT</label>
+          <input id="bodysearch" type="search" placeholder="Type state name (e.g., Karnataka, Kerala, Delhi)...">
+          <div class="bodies" id="bodies"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORDS -->
+    <section class="view" id="view-words" hidden>
+      <div class="pagehead">
+        <span class="label" data-i18n="words_label">Words</span>
+        <h1 data-i18n="words_title">Foundational speeches &amp; judicial milestones</h1>
+        <p data-i18n="words_desc">Historic addresses by Dr. B.R. Ambedkar and landmark Supreme Court principles shaping Indian constitutional law.</p>
+      </div>
+      <div class="quotes" id="quotes"></div>
+    </section>
+
+    <!-- SOURCES -->
+    <section class="view" id="view-sources" hidden>
+      <div class="pagehead">
+        <span class="label" data-i18n="sources_label">Sources</span>
+        <h1 data-i18n="sources_title">Official Indian legal portals &amp; reference links</h1>
+        <p data-i18n="sources_desc">Primary statutory databases, government portals, and encyclopedic references for deeper reading.</p>
+      </div>
+      <div class="sources-grid" id="source-list"></div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section class="view prose" id="view-privacy" hidden>
+      <div class="pagehead"><span class="label" data-i18n="nav_privacy">Privacy</span><h1 data-i18n="nav_privacy">Privacy</h1></div>
+      <div class="card">
+        <p data-i18n="privacy_p1">NyayaMitra runs locally in your browser without login, account tracking, or external query logging.</p>
+        <h2 data-i18n="privacy_h2">How Search &amp; AI Enhancer work</h2>
+        <p data-i18n="privacy_p2">Search matches your query locally against structured legal articles. If you provide a Gemini API key and click Enhance with Gemini AI, your query and top matched context are sent directly to Google's Gemini API from your browser.</p>
+        <h2 data-i18n="privacy_browser">Browser storage</h2>
+        <p data-i18n="privacy_p3">No tracking cookies or third-party analytics trackers are used.</p>
+      </div>
+    </section>
+
+    <!-- TERMS -->
+    <section class="view prose" id="view-terms" hidden>
+      <div class="pagehead"><span class="label" data-i18n="nav_terms">Terms</span><h1 data-i18n="nav_terms">Terms of use</h1></div>
+      <div class="card">
+        <ul id="terms-list"></ul>
+      </div>
+    </section>
+
+    <div class="footer-links">
+      <a href="#privacy" data-i18n="nav_privacy">Privacy</a>
+      <a href="#terms" data-i18n="nav_terms">Terms</a>
+    </div>
+    <p class="credit">Constitutional Justice Index • Portrait: Dr. B.R. Ambedkar (ambedhkar.jpg)</p>
+  </main>
+</div>
+
+<script>
+const HELPLINES = [
+  ["112", "National Emergency (Police, Fire, Medical)"],
+  ["15100", "NALSA Free Legal Aid Helpline"],
+  ["1930", "National Cyber Crime & Financial Fraud"],
+  ["181", "Women Helpline (Domestic & Distress)"],
+  ["1098", "Childline India (Child Protection)"],
+  ["1915", "National Consumer Helpline (NCH)"],
+  ["14567", "Elder Line (Senior Citizens)"],
+  ["14416", "Tele-MANAS Mental Health Support"]
+];
+
+const HELPLINES_I18N = {
+  hi: [
+    ["112", "राष्ट्रीय आपातकाल (पुलिस, अग्निशमन, चिकित्सा)"],
+    ["15100", "नालसा निःशुल्क विधिक सहायता हेल्पलाइन"],
+    ["1930", "राष्ट्रीय साइबर अपराध एवं वित्तीय धोखाधड़ी"],
+    ["181", "महिला हेल्पलाइन (घरेलू हिंसा व संकट)"],
+    ["1098", "चाइल्डलाइन इंडिया (बाल संरक्षण)"],
+    ["1915", "राष्ट्रीय उपभोक्ता हेल्पलाइन"],
+    ["14567", "एल्डर लाइन (वरिष्ठ नागरिक)"],
+    ["14416", "टेली-मानस मानसिक स्वास्थ्य सहायता"]
+  ],
+  kn: [
+    ["112", "ರಾಷ್ಟ್ರೀಯ ತುರ್ತು ಸೇವೆ (ಪೊಲೀಸ್, ಅಗ್ನಿಶಾಮಕ, ವೈದ್ಯಕೀಯ)"],
+    ["15100", "NALSA ಉಚಿತ ಕಾನೂನು ನೆರವು ಸಹಾಯವಾಣಿ"],
+    ["1930", "ರಾಷ್ಟ್ರೀಯ ಸೈಬರ್ ಅಪರಾಧ ಮತ್ತು ಆರ್ಥಿಕ ವಂಚನೆ"],
+    ["181", "ಮಹಿಳಾ ಸಹಾಯವಾಣಿ (ಕೌಟುಂಬಿಕ ದೌರ್ಜನ್ಯ ಮತ್ತು ಸಂಕಷ್ಟ)"],
+    ["1098", "ಚೈಲ್ಡ್‌ಲೈನ್ ಇಂಡಿಯಾ (ಮಕ್ಕಳ ರಕ್ಷಣೆ)"],
+    ["1915", "ರಾಷ್ಟ್ರೀಯ ಗ್ರಾಹಕ ಸಹಾಯವಾಣಿ"],
+    ["14567", "ಎಲ್ಡರ್ ಲೈನ್ (ಹಿರಿಯ ನಾಗರಿಕರು)"],
+    ["14416", "ಟೆಲಿ-ಮಾನಸ್ ಮಾನಸಿಕ ಆರೋಗ್ಯ ನೆರವು"]
+  ],
+  pa: [
+    ["112", "ਰਾਸ਼ਟਰੀ ਐਮਰਜੈਂਸੀ (ਪੁਲਿਸ, ਅੱਗ, ਮੈਡੀਕਲ)"],
+    ["15100", "NALSA ਮੁਫ਼ਤ ਕਾਨੂੰਨੀ ਸਹਾਇਤਾ ਹੈਲਪਲਾਈਨ"],
+    ["1930", "ਰਾਸ਼ਟਰੀ ਸਾਈਬਰ ਅਪਰਾਧ ਅਤੇ ਵਿੱਤੀ ਧੋਖਾਧੜੀ"],
+    ["181", "ਮਹਿਲਾ ਹੈਲਪਲਾਈਨ (ਘਰੇਲੂ ਹਿੰਸਾ ਅਤੇ ਸੰਕਟ)"],
+    ["1098", "ਚਾਈਲਡਲਾਈਨ ਇੰਡੀਆ (ਬਾਲ ਸੁਰੱਖਿਆ)"],
+    ["1915", "ਰਾਸ਼ਟਰੀ ਖਪਤਕਾਰ ਹੈਲਪਲਾਈਨ"],
+    ["14567", "ਐਲਡਰ ਲਾਈਨ (ਬਜ਼ੁਰਗ ਨਾਗਰਿਕ)"],
+    ["14416", "ਟੈਲੀ-ਮਾਨਸ ਮਾਨਸਿਕ ਸਿਹਤ ਸਹਾਇਤਾ"]
+  ]
+};
+
+const LEGAL_ARTICLES = [
+  {
+    id: "sexual-harassment-bns-posh",
+    topic: "Women's Safety & Workplace Law • BNS Sections 74–79 & POSH Act, 2013",
+    title: "Sexual Harassment, Outraging Modesty & Workplace Remedies (BNS & POSH)",
+    lead: "In India, sexual harassment—whether in public spaces, online, or at the workplace—is addressed through criminal provisions under the Bharatiya Nyaya Sanhita (BNS, in force since 1 July 2024) and civil/institutional mechanisms under the Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013 (POSH Act).",
+    extendedParagraphs: [
+      "Under the BNS, offences involving assault or criminal force to outrage modesty, sexual harassment, stalking, voyeurism, and word/gesture/act intended to insult the modesty of a woman carry criminal liability and police investigation rights.",
+      "At the workplace, employers with 10 or more employees must constitute an Internal Committee (IC) to receive and inquire into complaints of sexual harassment. For workplaces with fewer than 10 employees or unorganized/domestic settings, complaints can be routed to the Local Committee at the district level, alongside police/helpline support where criminal conduct occurs."
+    ],
+    steps: [
+      "If you are in immediate danger, call 112 (Emergency) or 181 (Women Helpline) right away.",
+      "Preserve evidence (messages, call logs, emails, CCTV/dates/times) and file a police complaint/FIR if a criminal offence occurred.",
+      "If at a workplace, submit a written complaint to the Internal Committee (IC) or District Local Committee, and call 15100 for free legal aid."
+    ],
+    suggestedHelplines: ["112 (Emergency)", "181 (Women Helpline)", "15100 (NALSA Free Legal Aid)"],
+    govUrl: "https://www.indiacode.nic.in/",
+    govLabel: "Official Law Portal: India Code (BNS & POSH)",
+    wikiUrl: "https://en.wikipedia.org/wiki/Sexual_Harassment_of_Women_at_Workplace_(Prevention,_Prohibition_and_Redressal)_Act,_2013",
+    wikiLabel: "Wikipedia: POSH Act, 2013"
+  },
+  {
+    id: "zero-fir-bnss",
+    topic: "Criminal Procedure • BNSS Section 173",
+    title: "Mandatory FIR, Zero FIR & Magistrate Remedy When Police Refuse",
+    lead: "Under the Bharatiya Nagarik Suraksha Sanhita (BNSS, in force since 1 July 2024), police officers are legally required to record information about any cognizable offence—offences where police can arrest without a warrant—and provide a free copy of the FIR to the informant.",
+    extendedParagraphs: [
+      "Zero FIR is now explicitly statutory under BNSS: if a cognizable offence occurs outside the territorial jurisdiction of a police station, the officer must still register a Zero FIR and transfer it to the police station having jurisdiction, preventing citizens from being turned away over jurisdiction disputes.",
+      "BNSS also introduces e-FIR provisions for certain offences and strengthens accountability: if the Station House Officer (SHO) refuses to register an FIR, the citizen can submit the written complaint to the Superintendent of Police (SP) or apply directly to a Magistrate under BNSS Section 173(4) to direct an investigation."
+    ],
+    steps: [
+      "Give a clear written account of dates, locations, witnesses, and facts; ask for a Zero FIR if jurisdiction is outside the station.",
+      "Collect your free copy of the registered FIR and note the FIR number and investigating officer's name.",
+      "If refused, send the complaint to the SP/DCP and file an application before the jurisdictional Judicial Magistrate."
+    ],
+    suggestedHelplines: ["112 (Emergency)", "15100 (NALSA Free Legal Aid)"],
+    govUrl: "https://www.indiacode.nic.in/",
+    govLabel: "Official Law Portal: India Code (BNSS)",
+    wikiUrl: "https://en.wikipedia.org/wiki/Bharatiya_Nagarik_Suraksha_Sanhita",
+    wikiLabel: "Wikipedia: Bharatiya Nagarik Suraksha Sanhita"
+  },
+  {
+    id: "arrest-rights-article22",
+    topic: "Fundamental Rights & Criminal Procedure • Article 22 & BNSS",
+    title: "Constitutional & Statutory Protections During Arrest and Custody",
+    lead: "Article 22 of the Constitution of India and the arrest safeguards in BNSS (Sections 35–48) protect every citizen from arbitrary arrest, prolonged unreviewed detention, and custodial mistreatment.",
+    extendedParagraphs: [
+      "An arrested person must be informed as soon as may be of the grounds for arrest and has the right to consult and be defended by a legal practitioner of their choice. Under Article 22(2) and BNSS procedure, the person must be produced before the nearest Magistrate within 24 hours of arrest, excluding journey time.",
+      "BNSS mandates audio-video recording of search and seizure operations and requires officers to inform a nominated relative, friend, or designated person about the arrest and place of detention. Default bail rules under BNSS also provide structured relief for undertrials."
+    ],
+    steps: [
+      "Ask the arresting officer for the grounds of arrest and ensure a family member or friend is informed immediately.",
+      "Request legal representation right away or contact NALSA free legal aid on 15100.",
+      "Verify production before a Magistrate within 24 hours (excluding travel time) and note any medical/custody concerns."
+    ],
+    suggestedHelplines: ["112 (Emergency)", "15100 (NALSA Free Legal Aid)"],
+    govUrl: "https://www.indiacode.nic.in/",
+    govLabel: "Official Law Portal: India Code (Constitution & BNSS)",
+    wikiUrl: "https://en.wikipedia.org/wiki/Article_22_of_the_Constitution_of_India",
+    wikiLabel: "Wikipedia: Article 22 of the Constitution"
+  },
+  {
+    id: "cyber-fraud-1930",
+    topic: "Cyber & Financial Crime • Helpline 1930 & BNS",
+    title: "UPI, Banking & Online Cyber Fraud — Immediate Reporting Steps",
+    lead: "Speed is critical in financial cyber fraud such as unauthorized UPI debits, phishing links, OTP scams, or investment frauds. Calling 1930 quickly helps trigger tracing and hold mechanisms across banks and law enforcement portals.",
+    extendedParagraphs: [
+      "Alongside criminal cheating and impersonation provisions under the BNS and the Information Technology Act, 2000, victims can report incidents on the National Cyber Crime Reporting Portal and via helpline 1930.",
+      "Keep transaction reference numbers (UTR), bank statements, screenshots, caller numbers, and URLs intact without altering logs so investigators can trace fund flows."
+    ],
+    steps: [
+      "Call 1930 immediately and report the incident on the National Cyber Crime Reporting Portal.",
+      "Contact your bank's fraud desk to block compromised cards/accounts/UPI handles and request a freeze/trace.",
+      "Save all screenshots, UTR numbers, and SMS/email alerts, and file a formal police complaint."
+    ],
+    suggestedHelplines: ["1930 (Cyber Crime)", "112 (Emergency)"],
+    govUrl: "https://cybercrime.gov.in/",
+    govLabel: "Official Portal: National Cyber Crime Reporting",
+    wikiUrl: "https://en.wikipedia.org/wiki/Information_Technology_Act,_2000",
+    wikiLabel: "Wikipedia: Information Technology Act, 2000"
+  },
+  {
+    id: "consumer-rights-1915",
+    topic: "Consumer Law • Consumer Protection Act, 2019 & Helpline 1915",
+    title: "Defective Goods, Deficiency in Service, Refunds & E-Commerce Remedies",
+    lead: "The Consumer Protection Act, 2019 protects buyers and service users against defective goods, deficiency in service, unfair trade practices, and misleading advertisements across physical and online marketplaces.",
+    extendedParagraphs: [
+      "Consumers can seek mediation, product replacement, refund of price paid, or compensation before District, State, or National Consumer Disputes Redressal Commissions depending on pecuniary jurisdiction.",
+      "The National Consumer Helpline (1915) and e-Daakhil portal assist consumers with grievance registration and dispute resolution workflows."
+    ],
+    steps: [
+      "Retain invoices, receipts, warranties, chats, and delivery/service records.",
+      "Send a written complaint to the seller/service provider and log a grievance on 1915 or e-Daakhil.",
+      "If unresolved, file a consumer complaint before the appropriate Consumer Commission within limitation timelines."
+    ],
+    suggestedHelplines: ["1915 (National Consumer Helpline)", "15100 (NALSA Free Legal Aid)"],
+    govUrl: "https://consumerhelpline.gov.in/",
+    govLabel: "Official Portal: National Consumer Helpline",
+    wikiUrl: "https://en.wikipedia.org/wiki/Consumer_Protection_Act,_2019",
+    wikiLabel: "Wikipedia: Consumer Protection Act, 2019"
+  },
+  {
+    id: "rent-deposit-eviction",
+    topic: "Housing & Tenancy • State Rent Acts & Model Tenancy Framework",
+    title: "Security Deposit Refunds, Rent Agreements & Eviction Safeguards",
+    lead: "Tenancy rights in India are governed by state-specific rent control and tenancy statutes alongside contract law and civil procedure rules. Written agreements and payment proofs are essential.",
+    extendedParagraphs: [
+      "Landlords generally cannot resort to unlawful self-help eviction, utility cut-offs, or arbitrary withholding of refundable security deposits outside agreed terms and statutory rules.",
+      "Check your state's tenancy registration and rent tribunal/authority rules, and keep written records of notice periods, handover inspection, and bank/UPI rent transfers."
+    ],
+    steps: [
+      "Gather your rental agreement, rent payment proofs, and written notice/handover communications.",
+      "Send a formal written demand for security deposit settlement or dispute resolution.",
+      "Consult local legal aid (15100) or a civil/tenancy advocate before initiating tribunal or civil proceedings."
+    ],
+    suggestedHelplines: ["15100 (NALSA Free Legal Aid)", "112 (Emergency)"],
+    govUrl: "https://www.indiacode.nic.in/",
+    govLabel: "Official Law Portal: India Code",
+    wikiUrl: "https://en.wikipedia.org/wiki/Model_Tenancy_Act",
+    wikiLabel: "Wikipedia: Model Tenancy Act"
+  },
+  {
+    id: "wages-epf-labour",
+    topic: "Employment & Social Security • Wages, EPF & Labour Remedies",
+    title: "Unpaid Wages, Provident Fund (EPF) & Workplace Grievances",
+    lead: "Employees have statutory protections regarding timely payment of wages, minimum wage standards where applicable, and social security contributions such as Employees' Provident Fund (EPF) for eligible establishments.",
+    extendedParagraphs: [
+      "Keep appointment letters, salary slips, bank statements, attendance/work logs, and EPF passbook records.",
+      "Depending on your role, sector, and state, remedies may involve Labour Commissioner authorities, EPFO grievance channels, industrial/labour forums, or civil recovery."
+    ],
+    steps: [
+      "Compile employment proof, salary slips, bank credits, and written communications regarding dues.",
+      "Raise a formal written demand with HR/employer and file grievances on relevant labour or EPFO portals.",
+      "Seek legal aid (15100) or labour counsel to identify the proper forum and limitation period."
+    ],
+    suggestedHelplines: ["15100 (NALSA Free Legal Aid)"],
+    govUrl: "https://epfigms.gov.in/",
+    govLabel: "Official Portal: EPFiGMS Grievance Portal",
+    wikiUrl: "https://en.wikipedia.org/wiki/Employees%27_Provident_Fund_Organisation",
+    wikiLabel: "Wikipedia: EPFO"
+  },
+  {
+    id: "rti-30-days-information",
+    topic: "Transparency & Governance • Right to Information Act, 2005",
+    title: "Filing an RTI Application, 30-Day Timeline & First Appeal",
+    lead: "The Right to Information Act, 2005 empowers Indian citizens to request information from public authorities, promoting transparency and accountability in government functioning.",
+    extendedParagraphs: [
+      "A Central Public Information Officer (CPIO) or State Public Information Officer (SPIO) is generally required to respond within 30 days of receiving a request (with shorter timelines in specific life-or-liberty cases).",
+      "If no reply is received within time or information is wrongly denied/incomplete, you can file a First Appeal with the designated First Appellate Authority, and thereafter a Second Appeal before the Information Commission."
+    ],
+    steps: [
+      "Frame clear, specific questions seeking existing records/information rather than hypothetical opinions.",
+      "Submit the RTI application with the prescribed fee via the official portal or in writing to the PIO.",
+      "Track the 30-day response window and file a First Appeal within the statutory period if needed."
+    ],
+    suggestedHelplines: ["15100 (NALSA Free Legal Aid)"],
+    govUrl: "https://rtionline.gov.in/",
+    govLabel: "Official Portal: RTI Online",
+    wikiUrl: "https://en.wikipedia.org/wiki/Right_to_Information_Act,_2005",
+    wikiLabel: "Wikipedia: Right to Information Act, 2005"
+  },
+  {
+    id: "free-legal-aid-nalsa-15100",
+    topic: "Access to Justice • Legal Services Authorities Act, 1987 & NALSA",
+    title: "Free Legal Aid Eligibility, LADCS & Lok Adalats",
+    lead: "Under the Legal Services Authorities Act, 1987, eligible citizens—including women, children, persons with disabilities, Scheduled Castes/Scheduled Tribes, victims of trafficking/mass disaster, and persons within prescribed income limits—are entitled to free legal services.",
+    extendedParagraphs: [
+      "Legal services include payment of court fees/process costs where applicable, representation by a panel advocate or Legal Aid Defense Counsel System (LADCS), and access to Lok Adalats for amicable settlement of compoundable/civil disputes.",
+      "You can reach NALSA via helpline 15100 or approach your District/State Legal Services Authority (DLSA/SLSA)."
+    ],
+    steps: [
+      "Call 15100 or visit your local District Legal Services Authority (DLSA) front office.",
+      "Carry basic identity, eligibility category/income proof (if applicable), and copies of case papers.",
+      "Confirm your assigned panel advocate or LADCS counsel and follow up on filing dates."
+    ],
+    suggestedHelplines: ["15100 (NALSA Free Legal Aid)"],
+    govUrl: "https://nalsa.gov.in/",
+    govLabel: "Official Portal: National Legal Services Authority (NALSA)",
+    wikiUrl: "https://en.wikipedia.org/wiki/National_Legal_Services_Authority",
+    wikiLabel: "Wikipedia: NALSA"
+  }
+];
+
+const SCHEMES = [
+  {
+    category: "Legal Aid",
+    title: "NALSA Free Legal Services & LADCS",
+    by: "National Legal Services Authority",
+    basis: "Legal Services Authorities Act, 1987 (Section 12)",
+    detail: "Provides free legal representation, document preparation, and defense counsel to eligible groups and low-income citizens.",
+    govUrl: "https://nalsa.gov.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/National_Legal_Services_Authority"
+  },
+  {
+    category: "Legal Aid",
+    title: "Permanent & National Lok Adalats",
+    by: "SLSAs & DLSAs",
+    basis: "Legal Services Authorities Act, 1987",
+    detail: "Alternative dispute resolution forums offering speedy, cost-free settlement of pending or pre-litigation matters with award finality.",
+    govUrl: "https://nalsa.gov.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/Lok_Adalat"
+  },
+  {
+    category: "Women & Safety",
+    title: "Mission Shakti — One Stop Centres (Sakhi)",
+    by: "Ministry of Women and Child Development",
+    basis: "Mission Shakti Guidelines",
+    detail: "Integrated support for women affected by violence: emergency response, police facilitation, legal aid, counseling, and temporary shelter.",
+    govUrl: "https://wcd.gov.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/One_Stop_Centre_Scheme"
+  },
+  {
+    category: "Women & Safety",
+    title: "SHe-Box (Sexual Harassment Electronic Box)",
+    by: "Ministry of Women and Child Development",
+    basis: "POSH Act, 2013",
+    detail: "Online portal for registering workplace sexual harassment complaints and monitoring redressal across organizations.",
+    govUrl: "https://shebox.wcd.gov.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/Sexual_Harassment_of_Women_at_Workplace_(Prevention,_Prohibition_and_Redressal)_Act,_2013"
+  },
+  {
+    category: "Cyber & Consumer",
+    title: "National Cyber Crime Reporting Portal",
+    by: "Ministry of Home Affairs",
+    basis: "IT Act, 2000 & BNS",
+    detail: "Central portal and 1930 helpline workflow for reporting online financial fraud and cyber offences.",
+    govUrl: "https://cybercrime.gov.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/National_Cyber_Crime_Reporting_Portal"
+  },
+  {
+    category: "Cyber & Consumer",
+    title: "e-Daakhil & National Consumer Helpline",
+    by: "Department of Consumer Affairs",
+    basis: "Consumer Protection Act, 2019",
+    detail: "Online grievance redressal and consumer complaint filing support for defective products and deficient services.",
+    govUrl: "https://edaakhil.nic.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/Consumer_Protection_Act,_2019"
+  }
+];
+
+const RIGHTS = [
+  {
+    category: "Constitution",
+    title: "Right to Equality & Non-Discrimination (Articles 14–18)",
+    detail: "Guarantees equality before law and equal protection of laws within India, prohibiting arbitrary state action and untouchability.",
+    govUrl: "https://www.indiacode.nic.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/Fundamental_rights_in_India"
+  },
+  {
+    category: "Constitution",
+    title: "Protection of Life & Personal Liberty (Article 21)",
+    detail: "No person shall be deprived of life or personal liberty except according to procedure established by law; judicially interpreted broadly.",
+    govUrl: "https://www.indiacode.nic.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/Article_21_of_the_Constitution_of_India"
+  },
+  {
+    category: "Criminal Law",
+    title: "Zero FIR & Mandatory Registration (BNSS)",
+    detail: "Police must register cognizable offence complaints regardless of territorial jurisdiction and supply a copy of the FIR.",
+    govUrl: "https://www.indiacode.nic.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/First_information_report"
+  },
+  {
+    category: "Criminal Law",
+    title: "Arrest Safeguards & 24-Hour Production (Article 22 & BNSS)",
+    detail: "Right to know grounds of arrest, consult a legal practitioner, inform a nominated contact, and be produced before a Magistrate within 24 hours.",
+    govUrl: "https://www.indiacode.nic.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/Article_22_of_the_Constitution_of_India"
+  },
+  {
+    category: "Governance",
+    title: "Right to Information (RTI Act, 2005)",
+    detail: "Citizens can request information held by public authorities, subject to statutory exemptions and appeal channels.",
+    govUrl: "https://rtionline.gov.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/Right_to_Information_Act,_2005"
+  },
+  {
+    category: "Consumer",
+    title: "Consumer Redressal & Product Liability (CPA, 2019)",
+    detail: "Protects consumers against unfair trade practices, defective goods, and deficient services with tiered commissions.",
+    govUrl: "https://consumerhelpline.gov.in/",
+    wikiUrl: "https://en.wikipedia.org/wiki/Consumer_Protection_Act,_2019"
+  }
+];
+
+const AID_ROUTES = [
+  "Identify whether your matter is criminal, civil, family, labour, consumer, or administrative, and gather key dates and documents.",
+  "Call 15100 (NALSA) or visit your nearest District Legal Services Authority (DLSA) / Front Office.",
+  "Submit a brief written request with ID details and any eligibility proof (such as income/category certificate if applicable).",
+  "Note your application/reference number and follow up with your assigned legal aid counsel or mediation/Lok Adalat schedule."
+];
+
+const SLSA_BODIES = [
+  { state: "Karnataka", name: "Karnataka State Legal Services Authority (KSLSA)", url: "https://kslsa.kar.nic.in/" },
+  { state: "Delhi", name: "Delhi State Legal Services Authority (DSLSA)", url: "https://dslsa.nic.in/" },
+  { state: "Maharashtra", name: "Maharashtra State Legal Services Authority (MSLSA)", url: "https://legalservices.maharashtra.gov.in/" },
+  { state: "Tamil Nadu", name: "Tamil Nadu State Legal Services Authority (TNSLSA)", url: "https://www.tnlsa.tn.gov.in/" },
+  { state: "Kerala", name: "Kerala State Legal Services Authority (KELSA)", url: "https://kelsa.gov.in/" },
+  { state: "Uttar Pradesh", name: "Uttar Pradesh State Legal Services Authority (UPSLSA)", url: "https://upslsa.up.nic.in/" }
+];
+
+const QUOTES = [
+  {
+    quote: "Constitutional morality is not a natural sentiment. It has to be cultivated.",
+    context: "Dr. B.R. Ambedkar emphasized that democratic institutions survive only when citizens and officials respect constitutional norms in practice.",
+    author: "Dr. B.R. Ambedkar",
+    source: "Constituent Assembly Debates, November 4, 1948"
+  },
+  {
+    quote: "Political democracy cannot last unless there lies at the base of its social democracy.",
+    context: "Ambedkar linked formal voting rights with social and economic equality so liberty has real meaning.",
+    author: "Dr. B.R. Ambedkar",
+    source: "Concluding Speech to the Constituent Assembly, November 25, 1949"
+  },
+  {
+    quote: "Bail is the rule and jail is the exception.",
+    context: "A foundational principle of Indian criminal jurisprudence affirming presumption of innocence and personal liberty prior to conviction.",
+    author: "Supreme Court of India",
+    source: "Constitutional & Criminal Jurisprudence"
+  },
+  {
+    quote: "Procedure established by law must be fair, just and reasonable, not arbitrary, fanciful or oppressive.",
+    context: "Expanded Article 21 protections so laws affecting liberty are tested against fairness and reasonableness.",
+    author: "Supreme Court of India",
+    source: "Maneka Gandhi v. Union of India (1978)"
+  }
+];
+
+const SOURCES = [
+  {
+    title: "India Code (Ministry of Law and Justice)",
+    desc: "Official repository of Central and State Acts in India, including BNS, BNSS, BSA, and the Constitution.",
+    url: "https://www.indiacode.nic.in/"
+  },
+  {
+    title: "National Legal Services Authority (NALSA)",
+    desc: "Statutory body coordinating free legal aid, LADCS, and Lok Adalats across India.",
+    url: "https://nalsa.gov.in/"
+  },
+  {
+    title: "National Cyber Crime Reporting Portal",
+    desc: "Official portal for reporting cyber crimes and financial fraud in coordination with helpline 1930.",
+    url: "https://cybercrime.gov.in/"
+  },
+  {
+    title: "RTI Online Portal",
+    desc: "Portal to file Right to Information applications and appeals to central public authorities.",
+    url: "https://rtionline.gov.in/"
+  }
+];
+
+const TERMS = [
+  "NyayaMitra provides general legal information for educational and awareness purposes only and does not constitute formal legal advice or create an advocate-client relationship.",
+  "Statutory provisions, rules, portals, and helpline numbers may be updated over time; always verify current rules on official government websites or with a licensed advocate.",
+  "If you choose to enter a Gemini API key to use the optional AI enhancer, do so only on a trusted device and avoid pasting sensitive personal secrets or passwords."
+];
+
+const I18N = {
+  en: {
+    emergency_label: "Emergency",
+    nav_ask: "Search & Ask",
+    nav_schemes: "Schemes",
+    nav_rights: "Rights",
+    nav_find: "Find help",
+    nav_words: "Words",
+    nav_sources: "Sources",
+    nav_privacy: "Privacy",
+    nav_terms: "Terms",
+    ask_label: "Indian Legal Search Engine • Updated 2026",
+    ask_title: "Search your legal issue. Read full statutory articles.",
+    ask_desc: "Use the search engine to find relevant Indian legal articles first, then optionally click Enhance with Gemini AI to summarize action steps and helplines for your exact query.",
+    search_label: "Search Legal Articles, Statutes & Remedies",
+    btn_ask: "Search",
+    btn_clear: "All Articles",
+    ai_enhancer_label: "Optional AI Enhancer (Gemini API) — Enhances Search Results",
+    btn_enhance_ai: "Enhance with Gemini AI",
+    numbers_keep: "Verified National Helplines",
+    disclaimer: "NyayaMitra is an independent legal information search index for India. It is not a government website or law firm. Always confirm filing rules and deadlines on official portals or with a qualified advocate.",
+    schemes_label: "Schemes • Updated 2026",
+    schemes_title: "Government schemes & portals for legal help",
+    schemes_desc: "Directory of statutory schemes, legal aid bodies, and redressal platforms across India.",
+    rights_label: "Rights • Updated 2026",
+    rights_title: "Your constitutional & statutory rights in India",
+    rights_desc: "Breakdowns covering the Constitution of India, Bharatiya Nyaya Sanhita (BNS), BNSS, BSA, Consumer Protection Act, and RTI Act.",
+    find_label: "Find help",
+    find_title: "Finding a lawyer or legal aid authority",
+    find_desc: "Official statutory routes to free legal aid lawyers, Lok Adalats, and State Legal Services Authorities.",
+    routes_title: "Step-by-step routes to free legal aid",
+    routes_fine: "Panel lawyers and Legal Aid Defense Counsel (LADCS) are provided free of cost to eligible applicants under Section 12 of the Legal Services Authorities Act, 1987.",
+    bodies_title: "State Legal Services Authority (SLSA) portals",
+    bodies_search: "Search by state or UT",
+    words_label: "Words",
+    words_title: "Foundational speeches & judicial milestones",
+    words_desc: "Historic addresses by Dr. B.R. Ambedkar and landmark Supreme Court principles shaping Indian constitutional law.",
+    sources_label: "Sources",
+    sources_title: "Official Indian legal portals & reference links",
+    sources_desc: "Primary statutory databases, government portals, and encyclopedic references for deeper reading.",
+    privacy_p1: "NyayaMitra runs locally in your browser without login, account tracking, or external query logging.",
+    privacy_h2: "How Search & AI Enhancer work",
+    privacy_p2: "Search matches your query locally against structured legal articles. If you provide a Gemini API key and click Enhance with Gemini AI, your query and top matched context are sent directly to Google's Gemini API from your browser.",
+    privacy_browser: "Browser storage",
+    privacy_p3: "No tracking cookies or third-party analytics trackers are used."
+  },
+  hi: {
+    emergency_label: "आपातकाल",
+    nav_ask: "खोजें और पूछें",
+    nav_schemes: "योजनाएं",
+    nav_rights: "अधिकार",
+    nav_find: "सहायता खोजें",
+    nav_words: "विचार",
+    nav_sources: "स्रोत",
+    nav_privacy: "गोपनीयता",
+    nav_terms: "नियम",
+    ask_label: "भारतीय विधिक खोज इंजन • 2026",
+    ask_title: "अपनी कानूनी समस्या खोजें। पूरे लेख पढ़ें।",
+    ask_desc: "प्रासंगिक कानूनी लेख खोजने के लिए सर्च इंजन का उपयोग करें, और वैकल्पिक रूप से जेमिनी एआई से कार्य कदम और हेल्पलाइन का सारांश प्राप्त करें।",
+    search_label: "कानूनी लेख, अधिनियम और उपाय खोजें",
+    btn_ask: "खोजें",
+    btn_clear: "सभी लेख",
+    ai_enhancer_label: "वैकल्पिक एआई एन्हांसर (Gemini API)",
+    btn_enhance_ai: "Gemini AI से सुधारें",
+    numbers_keep: "सत्यापित राष्ट्रीय हेल्पलाइन",
+    disclaimer: "न्यायमित्र भारत के लिए एक स्वतंत्र विधिक सूचना निर्देशिका है। यह सरकारी वेबसाइट या लॉ फर्म नहीं है।",
+    schemes_label: "योजनाएं • 2026",
+    schemes_title: "कानूनी सहायता के लिए सरकारी योजनाएं और पोर्टल",
+    schemes_desc: "भारत भर में विधिक सहायता निकायों और निवारण मंचों की निर्देशिका।",
+    rights_label: "अधिकार • 2026",
+    rights_title: "भारत में आपके संवैधानिक और विधिक अधिकार",
+    rights_desc: "संविधान, भारतीय न्याय संहिता (BNS), BNSS, BSA, उपभोक्ता संरक्षण अधिनियम और RTI की जानकारी।",
+    find_label: "सहायता खोजें",
+    find_title: "वकील या विधिक सहायता प्राधिकरण खोजना",
+    find_desc: "निःशुल्क विधिक सहायता, लोक अदालत और राज्य विधिक सेवा प्राधिकरण के माध्यम।",
+    routes_title: "निःशुल्क विधिक सहायता के चरण",
+    routes_fine: "विधिक सेवा प्राधिकरण अधिनियम, 1987 की धारा 12 के तहत पात्र आवेदकों को निःशुल्क सहायता मिलती है।",
+    bodies_title: "राज्य विधिक सेवा प्राधिकरण (SLSA) पोर्टल",
+    bodies_search: "राज्य या केंद्र शासित प्रदेश से खोजें",
+    words_label: "विचार",
+    words_title: "संवैधानिक भाषण और न्यायिक सिद्धांत",
+    words_desc: "डॉ. बी.आर. अम्बेडकर के ऐतिहासिक संबोधन और सर्वोच्च न्यायालय के सिद्धांत।",
+    sources_label: "स्रोत",
+    sources_title: "आधिकारिक भारतीय विधिक पोर्टल और संदर्भ",
+    sources_desc: "अधिक जानकारी के लिए प्राथमिक कानून डेटाबेस और सरकारी पोर्टल।",
+    privacy_p1: "न्यायमित्र आपके ब्राउज़र में बिना लॉगिन के चलता है।",
+    privacy_h2: "सर्च और एआई एन्हांसर कैसे काम करते हैं",
+    privacy_p2: "खोज स्थानीय लेखों से मिलान करती है। Gemini API कुंजी देने पर अनुरोध सीधे Google Gemini API को भेजा जाता है।",
+    privacy_browser: "ब्राउज़र स्टोरेज",
+    privacy_p3: "कोई ट्रैकिंग कुकीज़ उपयोग नहीं की जाती हैं।"
+  },
+  kn: {
+    emergency_label: "ತುರ್ತು",
+    nav_ask: "ಹುಡುಕಿ ಮತ್ತು ಕೇಳಿ",
+    nav_schemes: "ಯೋಜನೆಗಳು",
+    nav_rights: "ಹಕ್ಕುಗಳು",
+    nav_find: "ನೆರವು ಪಡೆಯಿರಿ",
+    nav_words: "ನುಡಿಗಳು",
+    nav_sources: "ಮೂಲಗಳು",
+    nav_privacy: "ಗೌಪ್ಯತೆ",
+    nav_terms: "ನಿಯಮಗಳು",
+    ask_label: "ಭಾರತೀಯ ಕಾನೂನು ಹುಡುಕಾಟ • 2026",
+    ask_title: "ನಿಮ್ಮ ಕಾನೂನು ಸಮಸ್ಯೆಯನ್ನು ಹುಡುಕಿ. ಸಂಪೂರ್ಣ ಲೇಖನಗಳನ್ನು ಓದಿ.",
+    ask_desc: "ಸಂಬಂಧಿತ ಕಾನೂನು ಲೇಖನಗಳನ್ನು ಹುಡುಕಿ ಮತ್ತು ಐಚ್ಛಿಕವಾಗಿ Gemini AI ಮೂಲಕ ಕ್ರಮಗಳು ಮತ್ತು ಸಹಾಯವಾಣಿಗಳ ಸಾರಾಂಶ ಪಡೆಯಿರಿ.",
+    search_label: "ಕಾನೂನು ಲೇಖನಗಳು ಮತ್ತು ಕಾಯ್ದೆಗಳನ್ನು ಹುಡುಕಿ",
+    btn_ask: "ಹುಡುಕಿ",
+    btn_clear: "ಎಲ್ಲಾ ಲೇಖನಗಳು",
+    ai_enhancer_label: "ಐಚ್ಛಿಕ AI Enhancer (Gemini API)",
+    btn_enhance_ai: "Gemini AI ಮೂಲಕ ವರ್ಧಿಸಿ",
+    numbers_keep: "ದೃಢೀಕೃತ ರಾಷ್ಟ್ರೀಯ ಸಹಾಯವಾಣಿಗಳು",
+    disclaimer: "ನ್ಯಾಯಮಿತ್ರ ಸ್ವತಂತ್ರ ಕಾನೂನು ಮಾಹಿತಿ ಸೂಚಿಯಾಗಿದೆ; ಇದು ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್ ಅಥವಾ ಕಾನೂನು ಸಂಸ್ಥೆಯಲ್ಲ.",
+    schemes_label: "ಯೋಜನೆಗಳು • 2026",
+    schemes_title: "ಕಾನೂನು ನೆರವಿಗೆ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ಪೋರ್ಟಲ್‌ಗಳು",
+    schemes_desc: "ಭಾರತದ ಕಾನೂನು ನೆರವು ಸಂಸ್ಥೆಗಳು ಮತ್ತು ಪರಿಹಾರ ವೇದಿಕೆಗಳ ಮಾಹಿತಿ.",
+    rights_label: "ಹಕ್ಕುಗಳು • 2026",
+    rights_title: "ಭಾರತದಲ್ಲಿ ನಿಮ್ಮ ಸಾಂವಿಧಾನಿಕ ಮತ್ತು ಶಾಸನಬದ್ಧ ಹಕ್ಕುಗಳು",
+    rights_desc: "ಸಂವಿಧಾನ, BNS, BNSS, BSA, ಗ್ರಾಹಕ ರಕ್ಷಣಾ ಕಾಯ್ದೆ ಮತ್ತು RTI ಕುರಿತ ವಿವರಗಳು.",
+    find_label: "ನೆರವು ಪಡೆಯಿರಿ",
+    find_title: "ವಕೀಲರು ಅಥವಾ ಕಾನೂನು ಸೇವಾ ಪ್ರಾಧಿಕಾರವನ್ನು ಹುಡುಕುವುದು",
+    find_desc: "ಉಚಿತ ಕಾನೂನು ನೆರವು, ಲೋಕ ಅದಾಲತ್ ಮತ್ತು SLSA ಸಂಪರ್ಕ ಮಾರ್ಗಗಳು.",
+    routes_title: "ಉಚಿತ ಕಾನೂನು ನೆರವಿನ ಹಂತಗಳು",
+    routes_fine: "ಕಾನೂನು ಸೇವೆಗಳ ಪ್ರಾಧಿಕಾರ ಕಾಯ್ದೆ, 1987ರ ಸೆಕ್ಷನ್ 12ರ ಅಡಿಯಲ್ಲಿ ಅರ್ಹರಿಗೆ ಉಚಿತ ನೆರವು ಲಭ್ಯವಿದೆ.",
+    bodies_title: "ರಾಜ್ಯ ಕಾನೂನು ಸೇವಾ ಪ್ರಾಧಿಕಾರ (SLSA) ಪೋರ್ಟಲ್‌ಗಳು",
+    bodies_search: "ರಾಜ್ಯ ಅಥವಾ ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶದ ಮೂಲಕ ಹುಡುಕಿ",
+    words_label: "ನುಡಿಗಳು",
+    words_title: "ಸಾಂವಿಧಾನಿಕ ಭಾಷಣಗಳು ಮತ್ತು ನ್ಯಾಯಾಂಗ ತತ್ವಗಳು",
+    words_desc: "ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್ ಅವರ ಭಾಷಣಗಳು ಮತ್ತು ಸುಪ್ರೀಂ ಕೋರ್ಟ್ ತತ್ವಗಳು.",
+    sources_label: "ಮೂಲಗಳು",
+    sources_title: "ಅಧಿಕೃತ ಭಾರತೀಯ ಕಾನೂನು ಪೋರ್ಟಲ್‌ಗಳು ಮತ್ತು ಉಲ್ಲೇಖಗಳು",
+    sources_desc: "ಹೆಚ್ಚಿನ ಓದುವಿಕೆಗಾಗಿ ಅಧಿಕೃತ ಕಾನೂನು ಜಾಲತಾಣಗಳು.",
+    privacy_p1: "ನ್ಯಾಯಮಿತ್ರ ಲಾಗಿನ್ ಇಲ್ಲದೆ ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.",
+    privacy_h2: "ಹುಡುಕಾಟ ಮತ್ತು AI Enhancer ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತವೆ",
+    privacy_p2: "ಹುಡುಕಾಟ ಸ್ಥಳೀಯ ಲೇಖನಗಳನ್ನು ಹೊಂದಿಸುತ್ತದೆ. Gemini API ಕೀ ನೀಡಿದರೆ ವಿನಂತಿ ನೇರವಾಗಿ Google Gemini API ಗೆ ಹೋಗುತ್ತದೆ.",
+    privacy_browser: "ಬ್ರೌಸರ್ ಸಂಗ್ರಹಣೆ",
+    privacy_p3: "ಯಾವುದೇ ಟ್ರ್ಯಾಕಿಂಗ್ ಕುಕೀಗಳನ್ನು ಬಳಸಲಾಗುವುದಿಲ್ಲ."
+  },
+  pa: {
+    emergency_label: "ਐਮਰਜੈਂਸੀ",
+    nav_ask: "ਖੋਜੋ ਅਤੇ ਪੁੱਛੋ",
+    nav_schemes: "ਸਕੀਮਾਂ",
+    nav_rights: "ਅਧਿਕਾਰ",
+    nav_find: "ਮਦਦ ਲੱਭੋ",
+    nav_words: "ਬੋਲ",
+    nav_sources: "ਸਰੋਤ",
+    nav_privacy: "ਗੁਪਤਤਾ",
+    nav_terms: "ਸ਼ਰਤਾਂ",
+    ask_label: "ਭਾਰਤੀ ਕਾਨੂੰਨੀ ਖੋਜ ਇੰਜਣ • 2026",
+    ask_title: "ਆਪਣੀ ਕਾਨੂੰਨੀ ਸਮੱਸਿਆ ਖੋਜੋ। ਪੂਰੇ ਲੇਖ ਪੜ੍ਹੋ।",
+    ask_desc: "ਢੁਕਵੇਂ ਕਾਨੂੰਨੀ ਲੇਖ ਲੱਭਣ ਲਈ ਖੋਜ ਇੰਜਣ ਵਰਤੋ ਅਤੇ ਚਾਹੋ ਤਾਂ Gemini AI ਨਾਲ ਕਦਮ ਅਤੇ ਹੈਲਪਲਾਈਨਾਂ ਦਾ ਸਾਰ ਲਵੋ।",
+    search_label: "ਕਾਨੂੰਨੀ ਲੇਖ, ਐਕਟ ਅਤੇ ਉਪਾਅ ਖੋਜੋ",
+    btn_ask: "ਖੋਜੋ",
+    btn_clear: "ਸਾਰੇ ਲੇਖ",
+    ai_enhancer_label: "ਵਿਕਲਪਿਕ AI Enhancer (Gemini API)",
+    btn_enhance_ai: "Gemini AI ਨਾਲ ਬਿਹਤਰ ਬਣਾਓ",
+    numbers_keep: "ਪ੍ਰਮਾਣਿਤ ਰਾਸ਼ਟਰੀ ਹੈਲਪਲਾਈਨਾਂ",
+    disclaimer: "ਨਿਆਂਮਿੱਤਰ ਭਾਰਤ ਲਈ ਇੱਕ ਸੁਤੰਤਰ ਕਾਨੂੰਨੀ ਜਾਣਕਾਰੀ ਸੂਚੀ ਹੈ; ਇਹ ਸਰਕਾਰੀ ਵੈੱਬਸਾਈਟ ਜਾਂ ਲਾਅ ਫਰਮ ਨਹੀਂ ਹੈ।",
+    schemes_label: "ਸਕੀਮਾਂ • 2026",
+    schemes_title: "ਕਾਨੂੰਨੀ ਮਦਦ ਲਈ ਸਰਕਾਰੀ ਸਕੀਮਾਂ ਅਤੇ ਪੋਰਟਲ",
+    schemes_desc: "ਕਾਨੂੰਨੀ ਸਹਾਇਤਾ ਸੰਸਥਾਵਾਂ ਅਤੇ ਨਿਵਾਰਣ ਮੰਚਾਂ ਦੀ ਸੂਚੀ।",
+    rights_label: "ਅਧਿਕਾਰ • 2026",
+    rights_title: "ਭਾਰਤ ਵਿੱਚ ਤੁਹਾਡੇ ਸੰਵਿਧਾਨਕ ਅਤੇ ਕਾਨੂੰਨੀ ਅਧਿਕਾਰ",
+    rights_desc: "ਸੰਵਿਧਾਨ, BNS, BNSS, BSA, ਖਪਤਕਾਰ ਸੁਰੱਖਿਆ ਐਕਟ ਅਤੇ RTI ਬਾਰੇ ਵੇਰਵੇ।",
+    find_label: "ਮਦਦ ਲੱਭੋ",
+    find_title: "ਵਕੀਲ ਜਾਂ ਕਾਨੂੰਨੀ ਸਹਾਇਤਾ ਅਥਾਰਟੀ ਲੱਭਣਾ",
+    find_desc: "ਮੁਫ਼ਤ ਕਾਨੂੰਨੀ ਸਹਾਇਤਾ, ਲੋਕ ਅਦਾਲਤ ਅਤੇ SLSA ਦੇ ਰਸਤੇ।",
+    routes_title: "ਮੁਫ਼ਤ ਕਾਨੂੰਨੀ ਸਹਾਇਤਾ ਦੇ ਕਦਮ",
+    routes_fine: "ਕਾਨੂੰਨੀ ਸੇਵਾਵਾਂ ਅਥਾਰਟੀ ਐਕਟ, 1987 ਦੀ ਧਾਰਾ 12 ਅਧੀਨ ਯੋਗ ਬਿਨੈਕਾਰਾਂ ਨੂੰ ਮੁਫ਼ਤ ਸਹਾਇਤਾ ਮਿਲਦੀ ਹੈ।",
+    bodies_title: "ਰਾਜ ਕਾਨੂੰਨੀ ਸੇਵਾ ਅਥਾਰਟੀ (SLSA) ਪੋਰਟਲ",
+    bodies_search: "ਰਾਜ ਜਾਂ ਕੇਂਦਰ ਸ਼ਾਸਤ ਪ੍ਰਦੇਸ਼ ਨਾਲ ਖੋਜੋ",
+    words_label: "ਬੋਲ",
+    words_title: "ਸੰਵਿਧਾਨਕ ਭਾਸ਼ਣ ਅਤੇ ਨਿਆਂਇਕ ਸਿਧਾਂਤ",
+    words_desc: "ਡਾ. ਬੀ.ਆਰ. ਅੰਬੇਡਕਰ ਦੇ ਭਾਸ਼ਣ ਅਤੇ ਸੁਪਰੀਮ ਕੋਰਟ ਦੇ ਸਿਧਾਂਤ।",
+    sources_label: "ਸਰੋਤ",
+    sources_title: "ਅਧਿਕਾਰਤ ਭਾਰਤੀ ਕਾਨੂੰਨੀ ਪੋਰਟਲ ਅਤੇ ਹਵਾਲੇ",
+    sources_desc: "ਹੋਰ ਪੜ੍ਹਨ ਲਈ ਮੁੱਖ ਕਾਨੂੰਨੀ ਪੋਰਟਲ।",
+    privacy_p1: "ਨਿਆਂਮਿੱਤਰ ਬਿਨਾਂ ਲੌਗਇਨ ਦੇ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ।",
+    privacy_h2: "ਖੋਜ ਅਤੇ AI Enhancer ਕਿਵੇਂ ਕੰਮ ਕਰਦੇ ਹਨ",
+    privacy_p2: "ਖੋਜ ਸਥਾਨਕ ਲੇਖਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦੀ ਹੈ। Gemini API ਕੁੰਜੀ ਦੇਣ 'ਤੇ ਬੇਨਤੀ ਸਿੱਧੀ Google Gemini API ਨੂੰ ਜਾਂਦੀ ਹੈ।",
+    privacy_browser: "ਬ੍ਰਾਊਜ਼ਰ ਸਟੋਰੇਜ",
+    privacy_p3: "ਕੋਈ ਟਰੈਕਿੰਗ ਕੂਕੀਜ਼ ਨਹੀਂ ਵਰਤੀਆਂ ਜਾਂਦੀਆਂ।"
+  }
+};
+
+let currentLang = "en";
+let activeQuery = "";
+let matchedArticles = [...LEGAL_ARTICLES];
+let activeSchemeCategory = "All";
+let activeRightsCategory = "All";
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function applyLanguage(lang) {
+  currentLang = I18N[lang] ? lang : "en";
+  document.documentElement.lang = currentLang;
+  const dict = I18N[currentLang];
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) {
+      el.textContent = dict[key];
+    }
+  });
+
+  renderHelplines();
+}
+
+function renderHelplines() {
+  const list = HELPLINES_I18N[currentLang] || HELPLINES;
+  const dl = document.getElementById("numbers");
+  dl.innerHTML = list
+    .map(([num, desc]) => `<div><dt>${escapeHtml(num)}</dt><dd>${escapeHtml(desc)}</dd></div>`)
+    .join("");
+}
+
+function renderSideCards() {
+  const now = new Date();
+  const formattedDate = now.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+
+  document.getElementById("lok-card").innerHTML = `
+    <span class="label">Today • Constitutional Reference</span>
+    <div class="date">${escapeHtml(formattedDate)}</div>
+    <p style="font-size:0.86rem; color:var(--muted);">BNS, BNSS &amp; BSA govern criminal offences, procedure, and evidence across India.</p>
+  `;
+
+  const q = QUOTES[0];
+  document.getElementById("dayquote").innerHTML = `
+    <span class="label">Foundational Principle</span>
+    <p>“${escapeHtml(q.quote)}”</p>
+    <small>— ${escapeHtml(q.author)} (${escapeHtml(q.source)})</small>
+  `;
+}
+
+function renderArticles(articles, query = "") {
+  const container = document.getElementById("article-results");
+  const meta = document.getElementById("search-meta");
+
+  if (!query.trim()) {
+    meta.innerHTML = `<span>Showing all ${articles.length} indexed legal articles</span><span>BNS, BNSS &amp; BSA in force since 1 July 2024</span>`;
+  } else {
+    meta.innerHTML = `<span>Found ${articles.length} matching article(s) for “${escapeHtml(query)}”</span><span>Click “Read full article” to expand statutory notes</span>`;
+  }
+
+  if (!articles.length) {
+    container.innerHTML = `
+      <div class="article-card">
+        <h3>No matching legal articles found</h3>
+        <p style="font-size:0.92rem; color:var(--muted);">Try keywords like <strong>FIR</strong>, <strong>arrest</strong>, <strong>cyber fraud</strong>, <strong>consumer</strong>, <strong>rent</strong>, <strong>EPF</strong>, <strong>RTI</strong>, or <strong>legal aid</strong>, or click <strong>All Articles</strong>.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = articles.map((art, idx) => {
+    const extHtml = (art.extendedParagraphs || [])
+      .map((p) => `<p>${escapeHtml(p)}</p>`)
+      .join("");
+    const stepsHtml = (art.steps || [])
+      .map((s) => `<li>${escapeHtml(s)}</li>`)
+      .join("");
+    const helplinesHtml = (art.suggestedHelplines || [])
+      .map((h) => `<span><b>${escapeHtml(h)}</b></span>`)
+      .join(" • ");
+
+    return `
+      <article class="article-card" data-article-id="${escapeHtml(art.id)}">
+        <div class="article-kicker">${escapeHtml(art.topic)}</div>
+        <h3>${escapeHtml(art.title)}</h3>
+        <div class="article-body">
+          <p>${escapeHtml(art.lead)}</p>
+          <div class="extra-details" id="extra-${idx}" hidden>
+            ${extHtml}
+            ${stepsHtml ? `<div style="margin-top:0.5rem;"><strong>Practical Next Steps:</strong><ul>${stepsHtml}</ul></div>` : ""}
+            ${helplinesHtml ? `<div class="ai-helplines" style="margin-top:0.5rem;"><span>Relevant Helplines:</span> ${helplinesHtml}</div>` : ""}
+          </div>
+        </div>
+        <button type="button" class="read-more-toggle" data-target="extra-${idx}" aria-expanded="false">Read full article</button>
+        <div class="ref-links">
+          ${art.govUrl ? `<a class="gov" href="${escapeHtml(art.govUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(art.govLabel || "Official Portal")}</a>` : ""}
+          ${art.wikiUrl ? `<a class="wiki" href="${escapeHtml(art.wikiUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(art.wikiLabel || "Wikipedia Reference")}</a>` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".read-more-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-target");
+      const panel = document.getElementById(targetId);
+      if (!panel) return;
+      const isOpen = !panel.hasAttribute("hidden");
+      if (isOpen) {
+        panel.setAttribute("hidden", "");
+        btn.setAttribute("aria-expanded", "false");
+        btn.textContent = "Read full article";
+      } else {
+        panel.removeAttribute("hidden");
+        btn.setAttribute("aria-expanded", "true");
+        btn.textContent = "Show less";
+      }
+    });
+  });
+}
+
+function runSearch(rawQuery) {
+  activeQuery = (rawQuery || "").trim();
+  const input = document.getElementById("legal-search-input");
+  if (input && input.value !== rawQuery) {
+    input.value = rawQuery;
+  }
+
+  if (!activeQuery) {
+    matchedArticles = [...LEGAL_ARTICLES];
+    renderArticles(matchedArticles, "");
+    return;
+  }
+
+  const terms = activeQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  const scored = LEGAL_ARTICLES.map((art) => {
+    const haystack = [
+      art.title,
+      art.topic,
+      art.lead,
+      ...(art.extendedParagraphs || []),
+      ...(art.steps || []),
+      ...(art.suggestedHelplines || [])
+    ].join(" ").toLowerCase();
+
+    let score = 0;
+    for (const term of terms) {
+      if (art.title.toLowerCase().includes(term)) score += 4;
+      if (art.topic.toLowerCase().includes(term)) score += 3;
+      if (haystack.includes(term)) score += 1;
+    }
+    return { art, score };
+  })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  matchedArticles = scored.map((s) => s.art);
+  renderArticles(matchedArticles, activeQuery);
+}
+
+function buildLocalSummary(query, articles) {
+  const top = articles.slice(0, 2);
+  const steps = top.flatMap((a) => a.steps || []).slice(0, 4);
+  const helplines = [...new Set(top.flatMap((a) => a.suggestedHelplines || []))];
+
+  return {
+    title: query
+      ? `Action Summary for “${query}”`
+      : "Key Takeaways from Top Legal Articles",
+    summary: top.length
+      ? top.map((a) => `${a.title}: ${a.lead}`).join(" ")
+      : "No direct article match was found; verify your situation with official portals or call 15100 for free legal aid.",
+    steps: steps.length ? steps : [
+      "Document dates, names, transaction/reference IDs, and copies of relevant notices or messages.",
+      "Contact the appropriate statutory helpline or Legal Services Authority (15100) for guidance."
+    ],
+    helplines: helplines.length ? helplines : ["112 (Emergency)", "15100 (NALSA Free Legal Aid)"]
+  };
+}
+
+async function enhanceWithGemini() {
+  const outputEl = document.getElementById("ai-enhancer-output");
+  const btn = document.getElementById("enhance-ai-btn");
+  const apiKey = document.getElementById("gemini-api-key").value.trim();
+  const query = document.getElementById("legal-search-input").value.trim() || activeQuery;
+
+  if (!matchedArticles.length && query) {
+    runSearch(query);
+  }
+
+  const localSummary = buildLocalSummary(query, matchedArticles);
+  outputEl.removeAttribute("hidden");
+
+  if (!apiKey) {
+    outputEl.innerHTML = `
+      <div class="ai-panel">
+        <h4>${escapeHtml(localSummary.title)} (Local Summary)</h4>
+        <p>${escapeHtml(localSummary.summary)}</p>
+        <ul>${localSummary.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+        <div class="ai-helplines">
+          <span>Helplines:</span>
+          ${localSummary.helplines.map((h) => `<b>${escapeHtml(h)}</b>`).join(" • ")}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Enhancing...";
+  outputEl.innerHTML = `
+    <div class="ai-panel">
+      <h4>Querying Gemini API...</h4>
+      <p style="color:var(--muted);">Synthesizing structured Indian legal next steps for your search.</p>
+    </div>
+  `;
+
+  try {
+    const contextText = matchedArticles
+      .slice(0, 3)
+      .map((a) => `Title: ${a.title}\nTopic: ${a.topic}\nSummary: ${a.lead}`)
+      .join("\n---\n");
+
+    const prompt = [
+      "You are assisting a user researching Indian law (including BNS, BNSS, BSA in force since 1 July 2024).",
+      "Provide a concise, practical summary of lawful next steps and relevant Indian helplines (such as 112, 15100, 1930, 181, 1915) without giving formal legal representation.",
+      `User search query: ${query || "General Indian legal remedies"}`,
+      `Matched reference context:\n${contextText}`
+    ].join("\n\n");
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      }
+    );
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const geminiText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (!geminiText) {
+      throw new Error("Empty response from Gemini");
+    }
+
+    const formattedLines = geminiText
+      .split(/\n+/)
+      .map((line) => line.replace(/^\*+\s*|\-\s*/, "").trim())
+      .filter(Boolean);
+
+    outputEl.innerHTML = `
+      <div class="ai-panel">
+        <h4>${escapeHtml(localSummary.title)} (Gemini AI)</h4>
+        <ul>${formattedLines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>
+        <div class="ai-helplines">
+          <span>Key Helplines:</span>
+          <b>112 (Emergency)</b> • <b>15100 (NALSA Legal Aid)</b> • <b>1930 (Cyber)</b>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    outputEl.innerHTML = `
+      <div class="ai-panel">
+        <h4>${escapeHtml(localSummary.title)} (Fallback Summary — Gemini request failed: ${escapeHtml(err.message)})</h4>
+        <p>${escapeHtml(localSummary.summary)}</p>
+        <ul>${localSummary.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+        <div class="ai-helplines">
+          <span>Helplines:</span>
+          ${localSummary.helplines.map((h) => `<b>${escapeHtml(h)}</b>`).join(" • ")}
+        </div>
+      </div>
+    `;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = I18N[currentLang]?.btn_enhance_ai || "Enhance with Gemini AI";
+  }
+}
+
+function renderFilterBar(containerId, items, activeCat, onSelect) {
+  const bar = document.getElementById(containerId);
+  const categories = ["All", ...new Set(items.map((i) => i.category))];
+  bar.innerHTML = categories
+    .map((cat) => `<button type="button" class="filter-btn ${cat === activeCat ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`)
+    .join("");
+
+  bar.querySelectorAll(".filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => onSelect(btn.getAttribute("data-cat")));
+  });
+}
+
+function renderSchemes() {
+  renderFilterBar("scheme-filters", SCHEMES, activeSchemeCategory, (cat) => {
+    activeSchemeCategory = cat;
+    renderSchemes();
+  });
+
+  const filtered = activeSchemeCategory === "All"
+    ? SCHEMES
+    : SCHEMES.filter((s) => s.category === activeSchemeCategory);
+
+  document.getElementById("schemes-list").innerHTML = filtered
+    .map((s) => `
+      <div class="card scheme">
+        <span class="tag">${escapeHtml(s.category)}</span>
+        <h3>${escapeHtml(s.title)}</h3>
+        <div class="by">${escapeHtml(s.by)}</div>
+        <div class="detail-box">${escapeHtml(s.detail)}</div>
+        <div class="ext-row">
+          <a href="${escapeHtml(s.govUrl)}" target="_blank" rel="noopener noreferrer">Official Portal</a>
+          <a class="wiki" href="${escapeHtml(s.wikiUrl)}" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+        </div>
+        <div class="basis">Statutory / Policy Basis: ${escapeHtml(s.basis)}</div>
+      </div>
+    `)
+    .join("");
+}
+
+function renderRights() {
+  renderFilterBar("rights-filters", RIGHTS, activeRightsCategory, (cat) => {
+    activeRightsCategory = cat;
+    renderRights();
+  });
+
+  const filtered = activeRightsCategory === "All"
+    ? RIGHTS
+    : RIGHTS.filter((r) => r.category === activeRightsCategory);
+
+  document.getElementById("rights-list").innerHTML = filtered
+    .map((r) => `
+      <div class="card">
+        <span class="tag">${escapeHtml(r.category)}</span>
+        <h3>${escapeHtml(r.title)}</h3>
+        <p style="font-size:0.92rem; color:var(--muted);">${escapeHtml(r.detail)}</p>
+        <div class="ext-row">
+          <a href="${escapeHtml(r.govUrl)}" target="_blank" rel="noopener noreferrer">Official Reference</a>
+          <a class="wiki" href="${escapeHtml(r.wikiUrl)}" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+        </div>
+      </div>
+    `)
+    .join("");
+}
+
+function renderFindHelp(filterText = "") {
+  document.getElementById("routes-list").innerHTML = AID_ROUTES
+    .map((step) => `<li>${escapeHtml(step)}</li>`)
+    .join("");
+
+  const q = filterText.trim().toLowerCase();
+  const list = q
+    ? SLSA_BODIES.filter((b) => `${b.state} ${b.name}`.toLowerCase().includes(q))
+    : SLSA_BODIES;
+
+  document.getElementById("bodies").innerHTML = list.length
+    ? list.map((b) => `
+        <div class="b">
+          <strong>${escapeHtml(b.state)}</strong>
+          <p>${escapeHtml(b.name)}</p>
+          <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.url)}</a>
+        </div>
+      `).join("")
+    : `<p style="font-size:0.88rem; color:var(--muted);">No matching SLSA portal found.</p>`;
+}
+
+function renderWords() {
+  document.getElementById("quotes").innerHTML = QUOTES
+    .map((item) => `
+      <div class="card">
+        <blockquote>
+          <p>“${escapeHtml(item.quote)}”</p>
+          <div class="context">${escapeHtml(item.context)}</div>
+          <footer><b>${escapeHtml(item.author)}</b> — ${escapeHtml(item.source)}</footer>
+        </blockquote>
+      </div>
+    `)
+    .join("");
+}
+
+function renderSources() {
+  document.getElementById("source-list").innerHTML = SOURCES
+    .map((src) => `
+      <div class="source-item">
+        <h3>${escapeHtml(src.title)}</h3>
+        <p>${escapeHtml(src.desc)}</p>
+        <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.url)}</a>
+      </div>
+    `)
+    .join("");
+}
+
+function renderTerms() {
+  document.getElementById("terms-list").innerHTML = TERMS
+    .map((t) => `<li>${escapeHtml(t)}</li>`)
+    .join("");
+}
+
+function setView(viewName) {
+  const validViews = ["ask", "schemes", "rights", "find", "words", "sources", "privacy", "terms"];
+  const target = validViews.includes(viewName) ? viewName : "ask";
+
+  document.querySelectorAll("main .view").forEach((sec) => {
+    sec.hidden = sec.id !== `view-${target}`;
+  });
+
+  document.querySelectorAll("#main-nav a").forEach((link) => {
+    if (link.getAttribute("data-view") === target) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderSideCards();
+  applyLanguage("en");
+  renderArticles(LEGAL_ARTICLES, "");
+  renderSchemes();
+  renderRights();
+  renderFindHelp();
+  renderWords();
+  renderSources();
+  renderTerms();
+
+  const initialHash = (location.hash || "#ask").replace(/^#/, "");
+  setView(initialHash);
+
+  window.addEventListener("hashchange", () => {
+    setView(location.hash.replace(/^#/, ""));
+  });
+
+  document.getElementById("lang-select").addEventListener("change", (e) => {
+    applyLanguage(e.target.value);
+  });
+
+  document.getElementById("search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runSearch(document.getElementById("legal-search-input").value);
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", () => {
+    document.getElementById("legal-search-input").value = "";
+    runSearch("");
+  });
+
+  document.querySelectorAll("#search-chips .chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const q = chip.getAttribute("data-q") || "";
+      runSearch(q);
+    });
+  });
+
+  document.getElementById("enhance-ai-btn").addEventListener("click", enhanceWithGemini);
+
+  document.getElementById("bodysearch").addEventListener("input", (e) => {
+    renderFindHelp(e.target.value);
+  });
+});
+</script>
+</body>
+</html>
