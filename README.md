@@ -1,1 +1,2 @@
 # NAYA-MITRA--VERSION-1-
+NyayaMitra is a privacy-first legal rights companion web app for India built with React, TypeScript, and Vite. It runs entirely client-side with no backend—keeping all user data local—and helps users navigate legal solution triage, search statutes, explore fundamental rights, and discover relevant government schemes. It also includes an optional Gemini API-powered AI enhancer that provides grounded, actionable next steps based on verified sources, all wrapped in a clean dashboard with local history and doubt management.
